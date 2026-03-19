@@ -1,0 +1,48 @@
+groups:
+  - name: federation_alerts
+    rules:
+      - alert: FederationTargetDown
+        expr: up{job="federate"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: Federation target down for {{ $labels.region }}
+          description: Global Prometheus cannot scrape federate endpoint for region {{ $labels.region }}.
+
+      - alert: FederationScrapeSlow
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, region) (
+              rate(scrape_duration_seconds_bucket{job="federate"}[5m])
+            )
+          ) > 10
+        for: 10m
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: Federation scrape latency high for {{ $labels.region }}
+          description: Scrape duration p95 is above 10s for federate job in region {{ $labels.region }}.
+
+      - alert: GlobalErrorRateHigh
+        expr: global:error_rate_5m > 0.03
+        for: 10m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: Global error rate exceeds 3%
+          description: Global 5xx error rate has remained above 3% for 10 minutes.
+
+      - alert: RegionErrorBudgetBurn
+        expr: region:error_rate_5m > 0.02
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: Region error budget burn in {{ $labels.region }}
+          description: Regional error rate is above 2% for 15 minutes in {{ $labels.region }}.

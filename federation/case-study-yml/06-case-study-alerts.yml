@@ -1,0 +1,56 @@
+groups:
+  - name: case_study_federation_alerts
+    rules:
+      - alert: FederationTargetDown
+        expr: up{job="federate"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: Federation target down in {{ $labels.region }}
+          description: Global Prometheus cannot scrape /federate from {{ $labels.region }}.
+
+      - alert: FederationScrapeDurationHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (region, le) (rate(scrape_duration_seconds_bucket{job="federate"}[5m]))
+          ) > 10
+        for: 10m
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: Federation scrape p95 above 10s in {{ $labels.region }}
+          description: Federation latency is elevated for at least 10 minutes.
+
+      - alert: GlobalErrorRateHigh
+        expr: global:error_rate_5m > 0.03
+        for: 10m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: Global error rate above 3%
+          description: Cross-region error rate stayed above 3% for 10 minutes.
+
+      - alert: RegionErrorRateHigh
+        expr: region:error_rate_5m > 0.02
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: Regional error rate high in {{ $labels.region }}
+          description: Regional error rate stayed above 2% for 15 minutes.
+
+      - alert: RegionLatencyP95High
+        expr: region:latency_p95_5m > 0.75
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: Regional p95 latency high in {{ $labels.region }}
+          description: p95 latency is above 750ms for 15 minutes.

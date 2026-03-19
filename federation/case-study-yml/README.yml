@@ -1,0 +1,17 @@
+project: federation-case-study
+scenario: three-region-ecommerce
+regions:
+  - us-east
+  - eu-west
+  - ap-south
+files:
+  - 01-regional-prometheus-us-east.yml
+  - 02-regional-prometheus-eu-west.yml
+  - 03-regional-prometheus-ap-south.yml
+  - 04-global-federation-prometheus.yml
+  - 05-case-study-recording-rules.yml
+  - 06-case-study-alerts.yml
+description: >-
+  YAML pack depicting the case study from the federation tutorial.
+  Includes three regional Prometheus configs, one global federator,
+  and recording/alerting rules for cross-region operations.

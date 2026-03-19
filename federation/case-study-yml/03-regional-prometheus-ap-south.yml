@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+  external_labels:
+    region: ap-south
+    environment: prod
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: api-gateway
+    static_configs:
+      - targets: ["gateway.ap-south.shop.internal:8080"]
+        labels:
+          service: mobile-api
+          traffic_profile: mobile-growth
+
+  - job_name: mobile-notification
+    static_configs:
+      - targets: ["mobile-notification.ap-south.shop.internal:9102"]
+        labels:
+          service: mobile-notification
